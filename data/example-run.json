@@ -1,0 +1,53 @@
+{
+  "question": "¿Qué pasó con el middleware en Next.js 16?",
+  "date": "2026-12-13",
+  "ms": {
+    "rewrite": 3348,
+    "search": 4,
+    "answer": 1504
+  },
+  "query": "Next.js 16 middleware middleware.js upgrading breaking changes",
+  "chunks": [
+    {
+      "n": 1,
+      "file": "01-app/02-guides/upgrading/version-16.md",
+      "heading": "Or upgrade manually",
+      "score": 17.5,
+      "excerpt": "Upgrading manually follows a few steps, in order: 1. Set up AI agent docs if you use a coding agent now or want future agent work grounded in version-matched docs. 2. Run the upgrade codemod. 3. If you prefer not to run "
+    },
+    {
+      "n": 2,
+      "file": "01-app/02-guides/upgrading/version-16.md",
+      "heading": "middleware to proxy",
+      "score": 17.4,
+      "excerpt": "The middleware filename is deprecated, and has been renamed to proxy to clarify network boundary and routing focus. The edge runtime is NOT supported in proxy. The proxy runtime is nodejs, and it cannot be configured. If"
+    },
+    {
+      "n": 3,
+      "file": "01-app/03-api-reference/05-config/01-next-config-js/skipProxyUrlNormalize.md",
+      "heading": "Deprecated alias",
+      "score": 16.4,
+      "excerpt": "The former name of this option is skipMiddlewareUrlNormalize, from when Proxy was called Middleware. It still works and logs a deprecation warning. Setting both at once throws: The version 16 codemod renames it for you."
+    },
+    {
+      "n": 4,
+      "file": "01-app/02-guides/upgrading/version-16.md",
+      "heading": "Async Request APIs (Breaking change)",
+      "score": 16.2,
+      "excerpt": "Version 15 introduced Async Request APIs as a breaking change, with temporary synchronous compatibility. Starting with Next.js 16, synchronous access is fully removed. These APIs can only be accessed asynchronously. - co"
+    },
+    {
+      "n": 5,
+      "file": "01-app/03-api-reference/03-file-conventions/proxy.md",
+      "heading": "How to Migrate",
+      "score": 15.6,
+      "excerpt": "We recommend users avoid relying on Middleware unless no other options exist. Our goal is to give them APIs with better ergonomics so they can achieve their goals without Middleware. The term “middleware” often confuses "
+    }
+  ],
+  "answer": "En Next.js 16, el nombre de archivo `middleware` está obsoleto y ha sido renombrado a `proxy` para aclarar su enfoque en el límite de red y el enrutamiento [2]. Su exportación nombrada también ha cambiado, recomendando renombrar la función a `proxy` [2].\n\nEl runtime `edge` **no** es compatible con `proxy`, ya que su runtime es `nodejs` y no se puede configurar [2]. Si deseas seguir usando el runtime `edge`, debes mantener el uso de `middleware` [2]. Además, las opciones de configuración asociadas también se han renombrado (por ejemplo, `skipMiddlewareUrlNormalize` ahora es `skipProxyUrlNormalize`) [2, 3].",
+  "cited": [
+    2,
+    3
+  ],
+  "model": "gemini-3.5-flash-lite"
+}

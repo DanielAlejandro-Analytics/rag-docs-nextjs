@@ -1,81 +1,244 @@
 @import "tailwindcss";
 
-/* Tema de terminal ámbar: fondo casi negro cálido, todo en ámbar. */
+/* Interfaz de texto de los 90 (Norton Commander, Turbo Vision): fondo pleno, doble marco y barra de menú.
+   Cada color tiene un solo trabajo: key = citado o en uso, link = se puede activar, warn/danger = fallas. */
 :root {
-  --bg: #0b0905;
-  --surface: #14100a;
-  --surface-2: #1d170d;
-  --line: #5c4724;
-  --text: #f3c46a;
-  --muted: #b8955a;
-  --accent: #ffd27a;
-  --accent-ink: #1a1206;
-  --warn: #ff9350;
-  --danger: #ff6f5e;
+  color-scheme: dark;
+  --bg: #11206b;
+  --deep: #0a154d;
+  --line: #7288dc;
+  --text: #eef1ff;
+  --muted: #b4c0ef;
+  --key: #ffd95c;
+  --key-ink: #14194a;
+  --link: #86e4f2;
+  --link-ink: #0a154d;
+  --bar: #c5cff2;
+  --bar-ink: #0f1c5e;
+  --warn: #ff9f45;
+  --danger: #ff8094;
+}
+:root[data-theme="ambar"] {
+  --bg: #15110a;
+  --deep: #0b0905;
+  --line: #86683a;
+  --text: #f4e9d4;
+  --muted: #c0a981;
+  --key: #ffbe3d;
+  --key-ink: #1a1206;
+  --link: #a9d8c0;
+  --link-ink: #10201a;
+  --bar: #d9b677;
+  --bar-ink: #1a1206;
+  --warn: #ff9a5c;
+  --danger: #ff8577;
+}
+:root[data-theme="papel"] {
+  color-scheme: light;
+  --bg: #e9edf1;
+  --deep: #dbe1e8;
+  --line: #66758a;
+  --text: #131c2b;
+  --muted: #465469;
+  --key: #00604f;
+  --key-ink: #ffffff;
+  --link: #0b4fae;
+  --link-ink: #ffffff;
+  --bar: #1f2c44;
+  --bar-ink: #e9edf1;
+  --warn: #8f4a00;
+  --danger: #b01e1e;
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
+  --color-deep: var(--deep);
   --color-line: var(--line);
   --color-text: var(--text);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
+  --color-key: var(--key);
+  --color-key-ink: var(--key-ink);
+  --color-link: var(--link);
+  --color-link-ink: var(--link-ink);
+  --color-bar: var(--bar);
+  --color-bar-ink: var(--bar-ink);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
-  --font-sans: var(--font-plex-sans);
+  --font-sans: var(--font-plex-mono);
   --font-mono: var(--font-plex-mono);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* Esquinas rectas en todo, como una terminal. */
-@theme {
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-full: 0;
+@layer base {
+  html {
+    /* En pantallas 2K todo crece junto, sin estirar las líneas de texto. */
+    font-size: clamp(100%, 0.55vw + 0.5rem, 125%);
+    scrollbar-color: var(--line) var(--deep);
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--key);
+    color: var(--key-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--key);
+    outline-offset: 2px;
+  }
 }
 
-html {
-  color-scheme: dark;
+@layer components {
+  /* Panel de doble marco. El título va en el flujo: si se parte en dos líneas en móvil, empuja el contenido. */
+  .panel {
+    border: 3px double var(--line);
+    padding: 0 1.25rem 1.25rem;
+  }
+  .panel-title {
+    position: relative;
+    top: -0.8em;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 -0.1em -0.6rem;
+    padding: 0 0.6rem;
+    background: var(--bg);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .panel:focus-within:has(textarea:focus) {
+    border-color: var(--key);
+  }
+
+  /* Botón con sombra de bloque, como los de Turbo Vision: al pulsarlo baja sobre su sombra. */
+  .btn {
+    background: var(--key);
+    color: var(--key-ink);
+    padding: 0.5rem 1.25rem;
+    font-weight: 600;
+    box-shadow: 0.5rem 0.375rem 0 var(--deep);
+    transition:
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out);
+  }
+  .btn:active:not([aria-disabled="true"]) {
+    transform: translate(0.5rem, 0.375rem);
+    box-shadow: 0 0 0 var(--deep);
+  }
+  .btn[aria-disabled="true"] {
+    background: transparent;
+    color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+    cursor: default;
+  }
+
+  /* Medidor de 40 celdas: una por pregunta del eval. El número de al lado es el dato. */
+  .meter {
+    --cell: 2.5%;
+    height: 1.1rem;
+    mask: repeating-linear-gradient(90deg, #000 0 calc(var(--cell) - 2px), transparent calc(var(--cell) - 2px) var(--cell));
+  }
+  td .meter {
+    --cell: 5%;
+  }
+
+  .prompt-input {
+    field-sizing: content;
+    min-block-size: 2lh;
+    max-block-size: 8lh;
+    caret-color: var(--key);
+    caret-shape: block;
+  }
+
+  .spinner {
+    display: inline-block;
+    height: 1lh;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .spinner > span {
+    display: block;
+    white-space: pre;
+    animation: spin-frames 400ms steps(4) infinite;
+  }
+
+  /* Solo se usan cuando llega algo nuevo. El contenido es visible por defecto. */
+  .print-line {
+    animation: print-line 260ms steps(26) backwards;
+  }
+  .print-block {
+    animation: print-block 320ms steps(8) backwards;
+  }
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-plex-sans), system-ui, sans-serif;
+/* Fila de lista: la activa va en video inverso. Sin transición: el cursor de una terminal salta.
+   Fuera de las capas para ganarle a las utilidades de color de sus hijos. */
+.row-active,
+.row-active * {
+  color: var(--link-ink);
+}
+.row-active {
+  background: var(--link);
+}
+/* Selección que solo se marca cuando el detalle está al lado (escritorio). */
+@media (width >= 64rem) {
+  .row-active-lg,
+  .row-active-lg * {
+    color: var(--link-ink);
+  }
+  .row-active-lg {
+    background: var(--link);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover:not([aria-disabled="true"], [aria-current="true"], [aria-pressed="true"]) {
+    background: var(--deep);
+  }
 }
 
-::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+@keyframes spin-frames {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes print-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes print-block {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Panel con el título encajado en el borde superior. */
-/* El título va en el flujo (no absoluto) para que, si se parte en dos líneas en móvil, empuje el contenido en vez de taparlo. */
-.panel {
-  border: 1px solid var(--line);
-  padding: 0 1rem 1rem;
-}
-.panel-title {
-  position: relative;
-  top: -0.7em;
-  width: fit-content;
-  margin: 0 0 -0.2em -0.4rem;
-  padding: 0 0.4rem;
-  background: var(--bg);
-  font-family: var(--font-plex-mono), monospace;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.glow {
-  text-shadow: 0 0 8px rgb(255 190 80 / 0.35);
+@media (prefers-reduced-motion: reduce) {
+  .print-line,
+  .print-block {
+    animation: fade 150ms ease backwards;
+    animation-delay: 0ms !important;
+  }
+  .spinner > span {
+    animation: none;
+  }
+  .btn {
+    transition: none;
+  }
 }

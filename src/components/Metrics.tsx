@@ -1,44 +1,75 @@
 import Link from "next/link";
 import { evalData, fmtDate, pct } from "@/lib/eval-data";
 
+// Barra de 40 celdas. `parts` son tramos consecutivos de 0 a 1; lo que sobra queda vacío.
+export function Meter({ parts }: { parts: { ratio: number; color: string }[] }) {
+  const stops = parts.map((p, i) => {
+    const start = parts.slice(0, i).reduce((sum, q) => sum + q.ratio, 0);
+    return `${p.color} ${start * 100}% ${(start + p.ratio) * 100}%`;
+  });
+  return <span aria-hidden="true" className="meter block" style={{ background: `linear-gradient(90deg, ${stops.join(", ")}, var(--deep) 0)` }} />;
+}
+
+const KEY = "var(--key)";
+
 export function Metrics({ linkToCases = false }: { linkToCases?: boolean }) {
-  const { summary, recall5 } = evalData;
-  const cards = [
-    { value: pct(summary.accuracy), ratio: summary.accuracy, label: "Respuestas correctas", note: `${summary.correct} correctas, ${summary.partial} parciales (½ punto)` },
-    { value: pct(summary.citationPrecision), ratio: summary.citationPrecision, label: "Citas que respaldan", note: "según el juez" },
-    { value: pct(recall5.en), ratio: recall5.en, label: "Recall@5 en inglés", note: "fragmento correcto en el top 5" },
-    { value: pct(recall5.es), ratio: recall5.es, label: "Recall@5 en español", note: "mismas preguntas traducidas" },
+  const { summary, recall5, questions } = evalData;
+  const rows = [
+    {
+      label: "Respuestas correctas",
+      value: pct(summary.accuracy),
+      note: `Cada celda es una pregunta: ${summary.correct} correctas, ${summary.partial} parciales y ${summary.incorrect} incorrectas. Una parcial vale medio punto.`,
+      parts: [
+        { ratio: summary.correct / questions, color: KEY },
+        { ratio: summary.partial / questions, color: "var(--warn)" },
+        { ratio: summary.incorrect / questions, color: "var(--danger)" },
+      ],
+    },
+    {
+      label: "Citas que respaldan lo dicho",
+      value: pct(summary.citationPrecision),
+      note: "Según el modelo que hace de juez.",
+      parts: [{ ratio: summary.citationPrecision, color: KEY }],
+    },
+    {
+      label: "Encuentra el fragmento, en inglés",
+      value: pct(recall5.en),
+      note: "Recall@5: el fragmento correcto está entre los cinco primeros.",
+      parts: [{ ratio: recall5.en, color: KEY }],
+    },
+    {
+      label: "Encuentra el fragmento, en español",
+      value: pct(recall5.es),
+      note: "Las mismas preguntas, traducidas.",
+      parts: [{ ratio: recall5.es, color: KEY }],
+    },
   ];
   return (
-    <section aria-labelledby="eval" className="panel space-y-4">
-      <h2 id="eval" className="panel-title glow">
-        Evaluación · {evalData.questions} preguntas · {fmtDate(evalData.date)}
+    <section aria-labelledby="eval" className="panel">
+      <h2 id="eval" className="panel-title">
+        Qué tan bien responde
       </h2>
-      <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => (
-          <li key={c.label} className="font-mono">
-            <p className="text-xs tracking-wider text-muted uppercase">{c.label}</p>
-            <p className="flex items-baseline gap-3">
-              {/* Barra de 10 bloques; el número al lado es el dato real. */}
-              <span aria-hidden="true" className="text-accent glow">
-                {"█".repeat(Math.round(c.ratio * 10))}
-                <span className="text-line">{"░".repeat(10 - Math.round(c.ratio * 10))}</span>
-              </span>
-              <span className="text-2xl font-medium text-accent glow">{c.value}</span>
-            </p>
-            <p className="font-sans text-xs text-muted">{c.note}</p>
-          </li>
+      <p className="max-w-[72ch] text-sm text-muted">
+        Medido con {questions} preguntas el {fmtDate(evalData.date)}. Responde {evalData.model} y juzga {evalData.judge}, de otra familia para
+        reducir el sesgo; aun así, un juez automático puede equivocarse. Las respuestas en español no se midieron.
+      </p>
+      <dl className={`mt-5 grid gap-x-12 gap-y-6 ${linkToCases ? "lg:grid-cols-2" : ""}`}>
+        {rows.map((r) => (
+          <div key={r.label} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4">
+            <dt>{r.label}</dt>
+            <dd className="text-lg font-semibold text-key">{r.value}</dd>
+            <dd className="col-span-2 mt-1">
+              <Meter parts={r.parts} />
+              <span className="mt-1.5 block text-sm text-muted">{r.note}</span>
+            </dd>
+          </div>
         ))}
-      </ul>
+      </dl>
       {linkToCases && (
-        <Link href="/resultados" className="inline-block font-mono text-sm text-accent hover:underline">
-          &gt; Ver los casos fallidos
+        <Link href="/resultados#casos" className="mt-6 inline-block py-1 text-link underline underline-offset-4 hover:decoration-2">
+          Ver las {questions} preguntas, también las que fallaron
         </Link>
       )}
-      <p className="text-xs text-muted">
-        Responde {evalData.model}; juzga {evalData.judge}, de otra familia de modelos para reducir el sesgo, pero el juicio de un LLM
-        sigue pudiendo equivocarse. Las respuestas en español no se midieron.
-      </p>
     </section>
   );
 }

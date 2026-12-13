@@ -1,7 +1,7 @@
 // Autoprueba: node --test src/lib/ask.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DAILY_LIMIT, GLOBAL_DAILY_LIMIT, takeQuota } from "./ask.ts";
+import { DAILY_LIMIT, excerptOf, GLOBAL_DAILY_LIMIT, takeQuota } from "./ask.ts";
 
 test("takeQuota corta al llegar al límite diario y separa visitantes", () => {
   for (let i = DAILY_LIMIT - 1; i >= 0; i--) assert.deepEqual(takeQuota("a"), { ok: true, remaining: i });
@@ -14,4 +14,8 @@ test("takeQuota aplica un tope global aunque cada IP sea distinta", () => {
   for (let i = 0; i < GLOBAL_DAILY_LIMIT + 10; i++) if (takeQuota(`ip-${i}`).ok) ok++;
   assert.equal(ok, GLOBAL_DAILY_LIMIT - 6); // 6 ya usadas en la prueba anterior
   assert.equal(takeQuota("nueva").reason, "global");
+});
+
+test("excerptOf deja el texto de los enlaces y quita código y marcas", () => {
+  assert.equal(excerptOf("See [`proxy`](/docs/app/proxy#a) and **this**.\n```ts\nx\n```\n> Done"), "See proxy and this. Done");
 });

@@ -1,18 +1,14 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono } from "next/font/google";
 import { Nav } from "@/components/Nav";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { evalData } from "@/lib/eval-data";
 import "./globals.css";
-
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -20,24 +16,43 @@ export const metadata: Metadata = {
   description: "Buscador RAG sobre la documentación de Next.js, con evaluación medible.",
 };
 
+export const viewport: Viewport = { themeColor: "#11206b" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const system = [
+    `Next.js ${evalData.nextVersion}`,
+    `${evalData.chunks.toLocaleString("es-CL")} fragmentos`,
+    "BM25 + reescritura",
+    evalData.model,
+  ];
   return (
-    <html lang="es" className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <header className="border-b border-line">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="py-3">
-              <a href="https://portafolio-dbarros.vercel.app" className="inline-block py-1 font-mono text-xs whitespace-nowrap text-muted hover:text-text">
-                ← Portafolio
-              </a>
-              <p className="glow font-mono text-base font-medium sm:text-lg">
-                RAG <span className="text-muted">· Docs de Next.js 16.4</span>
-              </p>
-            </div>
+    <html lang="es" data-theme="azul" suppressHydrationWarning className={`${plexMono.variable} h-full antialiased`}>
+      <head>
+        {/* Aplica el tema guardado antes de pintar, para que no parpadee. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("theme");if(t==="ambar"||t==="papel")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <header className="bg-bar text-bar-ink">
+          <div className="mx-auto flex max-w-[100rem] flex-wrap items-stretch justify-between gap-x-6 px-4 sm:px-6">
+            <p className="flex items-center py-2.5 font-semibold whitespace-nowrap">RAG · Docs de Next.js</p>
             <Nav />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-[100rem] flex-1 px-4 py-8 sm:px-6 lg:py-10">{children}</main>
+        <footer className="bg-bar text-sm text-bar-ink lg:sticky lg:bottom-0 lg:z-10">
+          <div className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6">
+            <ul aria-label="Estado del índice" className="flex flex-wrap gap-x-6 py-2">
+              {system.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <ThemeSwitch />
+          </div>
+        </footer>
       </body>
     </html>
   );
